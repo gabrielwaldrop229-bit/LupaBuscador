@@ -1,0 +1,22 @@
+name: Compilar APK
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q LupaBuscador.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - run: gradle -p LupaBuscador assembleDebug
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: lupa-${{ github.run_number }}
+          files: LupaBuscador/app/build/outputs/apk/debug/app-debug.apk
